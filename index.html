@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Animazione Scroll</title>
+  <style>
+    body {
+      margin: 0;
+      height: 500vh; /* pagina lunga per scroll */
+      background: #111;
+    }
+    #animFrame {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80vw;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <img id="animFrame" src="frames/img0001.png" alt="frame">
+
+  <script>
+    const frameCount = 400; // numero dei frame
+    const img = document.getElementById("animFrame");
+
+    // Funzione per generare il nome dei file correttamente
+    function currentFrame(index) {
+      return `frames/img${String(index).padStart(4, '0')}.png`;
+    }
+
+    // Precaricamento immagini (opzionale ma consigliato)
+    for (let i = 1; i <= frameCount; i++) {
+      const imgPreload = new Image();
+      imgPreload.src = currentFrame(i);
+    }
+
+    // Aggiorna il frame in base allo scroll
+   let lastFrame = -1;
+const cache = {}; // per precaricare ±5 frame intorno al frame corrente
+
+window.addEventListener("scroll", () => {
+  const scrollTop = window.scrollY;
+  const maxScroll = document.body.scrollHeight - window.innerHeight;
+  const speed = 1; // moltiplicatore <1 = rallenta, >1 = accelera
+const scrollFraction = (scrollTop / maxScroll) * speed;
+
+
+  const frameIndex = Math.min(frameCount - 1, Math.floor(scrollFraction * frameCount));
+
+  // aggiorna solo se il frame è cambiato
+  if (frameIndex !== lastFrame) {
+    img.src = currentFrame(frameIndex + 1);
+    lastFrame = frameIndex;
+
+    // precarica ±5 frame intorno al frame corrente
+    for (let i = frameIndex - 5; i <= frameIndex + 5; i++) {
+      if (i >= 0 && i < frameCount && !cache[i]) {
+        const pre = new Image();
+        pre.src = currentFrame(i + 1);
+        cache[i] = pre;
+      }
+    }
+  }
+});
+
+  </script>
+</body>
+</html>
